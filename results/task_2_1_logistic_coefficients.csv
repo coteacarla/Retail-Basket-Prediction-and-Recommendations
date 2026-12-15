@@ -1,0 +1,70 @@
+feature,coefficient
+distinct_products,0.5966308612620927
+item:Crazy Fries with Parmesan,-0.48349492527426985
+item:Breaded Chicken Schnitzel,-0.46948381958695706
+item:Mac & cheease,0.39399008259265644
+category:schnitzel,-0.37075421455368834
+item:Extra Lamaie,-0.3684371636004674
+item:Red Fit Schnitzel,-0.34223693441059894
+item:Breaded Pork Schnitzel,-0.3333409155370114
+item:Crazy Fries with Cheddar Sauce,-0.33225995962584876
+item:Lipton Lemon Tea 0.33L,-0.3036311117308356
+category:extra,-0.24489784930368805
+item:Viennese Schnitzel,-0.24439940373448915
+item:Pepsi Cola 0.25L Doze,0.23429771956849887
+total_value,0.2242562848108675
+item:Crazy Fries with Cheddar Sauce and bacon,-0.21464762421380046
+item:Crazy Schnitzel,-0.2010065084753433
+item:Prigat Still Orange 0.25L,-0.19010283216221174
+item:7Up Lemon Lime 0.33L,-0.17499182392591825
+item:Baked potatoes,0.1735363342094633
+category:side_dish,0.17269062536823956
+category:drink,0.16705654363844438
+item:Crazy Pepperoni Schnitzel,0.16551075393218204
+item:Mac & Cheese with Crispy Bacon,-0.16550105133181992
+item:Pepsi Cola Can 0.33L,-0.15940371812630694
+hour:11,-0.15220657881818128
+item:Snails with walnuts and meringue,-0.13248467630589814
+item:Pepsi Zero Can 0.33L,-0.13151845162903797
+item:Pepsi Twist Can 0.33L,-0.11965759800759532
+weekday:6,-0.10955081499907357
+item:Green Fit Schnitzel,0.10119466893664367
+category:main_dish,-0.09530496807584957
+item:Mirinda Orange Can 0.33L,-0.0940979971904986
+cart_size,0.09409172946755447
+item:Prigat Still Peach Apricot 0.25L,-0.08693094065751135
+item:Pepsi Twist Zero Can 0.33L,-0.08597799880418217
+item:Crazy peaches,-0.08351140359926901
+item:Healthy Red Fit Schnitzel,-0.08270131536954294
+item:Tagliata Schnitzel,-0.07939752526924312
+weekday:5,-0.07368236544242145
+hour:17,-0.07209983863117116
+weekday:1,0.0676104273667948
+item:Arugula Salad with Cherry Tomatoes and Parmesan,0.06640037689173209
+item:Mac & Cheese with Jalapeno and Tomato Sauce,0.05448136349603934
+item:Aqua Carpatica Plata 0.5L,0.051052482287218856
+weekday:2,-0.0464301395928468
+hour:16,0.04456432050455694
+category:salad,-0.04450377225620346
+weekday:4,-0.041776442546042694
+item:Margherita Pizza Schnitzel,0.039675593421866176
+hour:21,-0.03879874423445551
+hour:19,0.038314544658541776
+hour:13,-0.03783001343144902
+weekday:0,0.03656247314693261
+hour:14,-0.03649873567343388
+item:Jalapeno Pizza Schnitzel,0.03204953814013259
+item:Healthy Green Fit Schnitzel,0.03014853748839853
+item:Extra jalapeno,0.027202813426060134
+item:Aqua Carpatica Minerala 0.5L,-0.02640762654362128
+category:dessert,0.024768653343958693
+hour:20,0.021240760675773147
+item:Extra bacon,-0.01839158220179459
+hour:15,-0.015528582692132552
+hour:12,0.013060882600493609
+item:Extra parmezan,0.012115534782961606
+weekday:3,-0.011475209577960747
+avg_price,-0.007783817359787849
+hour:10,-0.007713542179771682
+hour:18,0.005918836917452381
+item:Mountain Dew 0.25L Doze,-0.005738107300420228

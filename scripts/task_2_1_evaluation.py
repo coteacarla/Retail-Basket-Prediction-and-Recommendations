@@ -1,28 +1,36 @@
+from pathlib import Path
+
 import pandas as pd
 import matplotlib.pyplot as plt
 from sklearn.metrics import (
-    accuracy_score, precision_score, recall_score, f1_score, 
+    accuracy_score, average_precision_score, precision_score, recall_score, f1_score,
     roc_auc_score, confusion_matrix, roc_curve, auc
 )
+
+
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+FIGURES_DIR = PROJECT_ROOT / 'docs/figures'
+RESULTS_DIR = PROJECT_ROOT / 'results'
 
 
 def evaluate_and_report(y_train, y_test, y_pred_custom, y_proba_custom, 
                        y_pred_sklearn, y_proba_sklearn, weights_custom, feature_names):
 
     acc_custom = accuracy_score(y_test, y_pred_custom)
-    prec_custom = precision_score(y_test, y_pred_custom)
+    prec_custom = precision_score(y_test, y_pred_custom, zero_division=0)
     rec_custom = recall_score(y_test, y_pred_custom)
     f1_custom = f1_score(y_test, y_pred_custom)
     auc_custom = roc_auc_score(y_test, y_proba_custom)
     
     acc_sklearn = accuracy_score(y_test, y_pred_sklearn)
-    prec_sklearn = precision_score(y_test, y_pred_sklearn)
+    prec_sklearn = precision_score(y_test, y_pred_sklearn, zero_division=0)
     rec_sklearn = recall_score(y_test, y_pred_sklearn)
     f1_sklearn = f1_score(y_test, y_pred_sklearn)
     auc_sklearn = roc_auc_score(y_test, y_proba_sklearn)
     
-    baseline_acc = max(y_train.mean(), 1 - y_train.mean())
-    cm_custom = confusion_matrix(y_test, y_pred_custom)
+    majority_positive = y_train.mean() >= 0.5
+    baseline_acc = (y_test == majority_positive).mean()
+    cm_custom = confusion_matrix(y_test, y_pred_custom, labels=[0, 1])
     
 
     print(f"\nBaseline (majority class): {baseline_acc:.4f}")
@@ -65,7 +73,7 @@ def evaluate_and_report(y_train, y_test, y_pred_custom, y_proba_custom,
                     fontsize=24, fontweight='bold')
     
     plt.tight_layout()
-    plt.savefig('confusion_matrix.jpg', dpi=300, bbox_inches='tight')
+    plt.savefig(FIGURES_DIR / 'task_2_1_confusion_matrix.jpg', dpi=300, bbox_inches='tight')
     plt.close()
 
     fpr_custom, tpr_custom, _ = roc_curve(y_test, y_proba_custom)
@@ -89,20 +97,50 @@ def evaluate_and_report(y_train, y_test, y_pred_custom, y_proba_custom,
     plt.legend(loc='lower right', fontsize=11)
     plt.grid(alpha=0.3)
     plt.tight_layout()
-    plt.savefig('roc_curve.jpg', dpi=300, bbox_inches='tight')
+    plt.savefig(FIGURES_DIR / 'task_2_1_roc_curve.jpg', dpi=300, bbox_inches='tight')
     plt.close()
     
-    print("\nROC Curves saved as 'roc_curve.jpg'")
+    print(f"\nROC curve saved to {FIGURES_DIR / 'task_2_1_roc_curve.jpg'}")
 
     coef_df = pd.DataFrame({
         'feature': feature_names,
         'coefficient': weights_custom
     }).sort_values('coefficient', key=abs, ascending=False)
     
-    coef_df.to_csv('coefficients.csv', index=False)
+    coef_df.to_csv(RESULTS_DIR / 'task_2_1_logistic_coefficients.csv', index=False)
 
     
     print("\nTop 10 Features (increase/decrease probability of Crazy Sauce):")
     for _, row in coef_df.head(10).iterrows():
         effect = "increases" if row['coefficient'] > 0 else "decreases"
         print(f"  {row['feature']:30s} {row['coefficient']:+.4f} ({effect})")
+
+    return pd.DataFrame([
+        {
+            "model": "Training majority",
+            "accuracy": baseline_acc,
+            "precision": precision_score(y_test, [majority_positive] * len(y_test), zero_division=0),
+            "recall": float(majority_positive),
+            "f1": f1_score(y_test, [majority_positive] * len(y_test), zero_division=0),
+            "roc_auc": 0.5,
+            "average_precision": y_test.mean(),
+        },
+        {
+            "model": "Custom logistic",
+            "accuracy": acc_custom,
+            "precision": prec_custom,
+            "recall": rec_custom,
+            "f1": f1_custom,
+            "roc_auc": auc_custom,
+            "average_precision": average_precision_score(y_test, y_proba_custom),
+        },
+        {
+            "model": "scikit-learn logistic",
+            "accuracy": acc_sklearn,
+            "precision": prec_sklearn,
+            "recall": rec_sklearn,
+            "f1": f1_sklearn,
+            "roc_auc": auc_sklearn,
+            "average_precision": average_precision_score(y_test, y_proba_sklearn),
+        },
+    ])

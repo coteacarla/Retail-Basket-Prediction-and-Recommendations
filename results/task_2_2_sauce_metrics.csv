@@ -1,0 +1,25 @@
+model,sauce,test_positives,average_precision
+Global popularity,Crazy Sauce,298,0.18226299694189602
+Global popularity,Cheddar Sauce,233,0.14250764525993884
+Global popularity,Extra Cheddar Sauce,4,0.0024464831804281344
+Global popularity,Garlic Sauce,160,0.09785932721712538
+Global popularity,Tomato Sauce,43,0.026299694189602447
+Global popularity,Blueberry Sauce,161,0.09847094801223241
+Global popularity,Spicy Sauce,83,0.05076452599388379
+Global popularity,Pink Sauce,33,0.02018348623853211
+Popularity by main dish,Crazy Sauce,298,0.40991459660861995
+Popularity by main dish,Cheddar Sauce,233,0.28904894627910604
+Popularity by main dish,Extra Cheddar Sauce,4,0.011003236245954692
+Popularity by main dish,Garlic Sauce,160,0.16458284841715537
+Popularity by main dish,Tomato Sauce,43,0.06305466004820143
+Popularity by main dish,Blueberry Sauce,161,0.2615512031447499
+Popularity by main dish,Spicy Sauce,83,0.13642216367956742
+Popularity by main dish,Pink Sauce,33,0.04165196120912794
+Custom logistic,Crazy Sauce,298,0.5209062664984969
+Custom logistic,Cheddar Sauce,233,0.4067809987134182
+Custom logistic,Extra Cheddar Sauce,4,0.03390095654487202
+Custom logistic,Garlic Sauce,160,0.25360746576550597
+Custom logistic,Tomato Sauce,43,0.09996993853918024
+Custom logistic,Blueberry Sauce,161,0.3064425745497467
+Custom logistic,Spicy Sauce,83,0.21764719919173797
+Custom logistic,Pink Sauce,33,0.09681702507835258

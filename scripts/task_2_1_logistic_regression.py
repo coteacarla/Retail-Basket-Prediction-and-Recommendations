@@ -1,9 +1,10 @@
 import pandas as pd
 import numpy as np
-import matplotlib.pyplot as plt
-from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
 from sklearn.linear_model import LogisticRegression as SklearnLR
-from evaluation import evaluate_and_report
+from task_2_1_evaluation import evaluate_and_report
+
+from preprocessing.receipt_data import PROJECT_ROOT, chronological_split, training_feature_columns
 
 
 def sigmoid(z):
@@ -23,7 +24,7 @@ def backward_pass(X, y, predictions, weights, regularization):
     return dw, db
 
 def train_logistic_regression(X, y, learning_rate=0.01, n_iterations=15000, regularization=0.1, 
-                              early_stopping_patience=10, tol=1e-6, decay_rate=0.0):
+                              early_stopping_patience=10, tol=1e-6, decay_rate=0.0, verbose=True):
     
     np.random.seed(42)
     m, n_features = X.shape
@@ -83,56 +84,47 @@ def train_logistic_regression(X, y, learning_rate=0.01, n_iterations=15000, regu
             patience_counter += 1
         
         if patience_counter >= early_stopping_patience:
-            print(f"Converged early at iteration {iteration}")
+            if verbose:
+                print(f"Converged early at iteration {iteration}")
             break
             
-        if iteration % 1000 == 0:
+        if verbose and iteration % 1000 == 0:
             print(f"Iter {iteration}: Loss {loss:.5f}")
 
-    print(f"Final loss: {loss:.5f}, Iterations: {iteration + 1}")
+    if verbose:
+        print(f"Final loss: {loss:.5f}, Iterations: {iteration + 1}")
     return weights, bias, loss_history
 
-df = pd.read_csv('dataset-bon-features.csv')
-X, y = df.drop(['id_bon', 'y'], axis=1).fillna(0), df['y'].values
+
+def main():
+    data = pd.read_csv(
+        PROJECT_ROOT / "data/processed/task_2_1_crazy_schnitzel_features.csv",
+        parse_dates=["receipt_time"],
+    )
+    train, test, cutoff = chronological_split(data)
+    columns = training_feature_columns(train, ["id_bon", "receipt_time", "y"])
+    scaler = StandardScaler()
+    X_train = scaler.fit_transform(train[columns])
+    X_test = scaler.transform(test[columns])
+    y_train = train["y"].to_numpy()
+    y_test = test["y"].to_numpy()
+
+    print(f"Task 2.1: cutoff {cutoff}; train {len(train)}, test {len(test)}")
+    weights, bias, _ = train_logistic_regression(X_train, y_train)
+    custom_probabilities = forward_pass(X_test, weights, bias)
+    reference = SklearnLR(max_iter=15000, C=10.0)
+    reference.fit(X_train, y_train)
+    reference_probabilities = reference.predict_proba(X_test)[:, 1]
+    metrics = evaluate_and_report(
+        y_train, y_test, custom_probabilities >= 0.5, custom_probabilities,
+        reference_probabilities >= 0.5, reference_probabilities, weights, columns,
+    )
+    metrics.insert(0, "test_start", cutoff)
+    metrics.insert(1, "train_receipts", len(train))
+    metrics.insert(2, "test_receipts", len(test))
+    metrics.insert(3, "test_positives", int(y_test.sum()))
+    metrics.to_csv(PROJECT_ROOT / "results/task_2_1_metrics.csv", index=False)
 
 
-X_train, X_test, y_train, y_test = train_test_split(
-    X, y, test_size=0.2, stratify=y, random_state=42
-)
-
-
-mean = X_train.mean(axis=0)
-std = X_train.std(axis=0)
-X_train_scaled = (X_train - mean) / (std + 1e-8)
-X_test_scaled = (X_test - mean) / (std + 1e-8)
-
-
-weights_custom, bias_custom, loss_history = train_logistic_regression(
-    X_train_scaled, y_train,
-    learning_rate=0.01,
-    n_iterations=15000,
-    regularization=0.1,
-    early_stopping_patience=10
-)
-
-plt.figure(figsize=(10, 6))
-plt.plot(loss_history, linewidth=2)
-plt.xlabel('Iteration', fontsize=12)
-plt.ylabel('Loss', fontsize=12)
-plt.title('Training Loss Curve', fontsize=14)
-plt.grid(True, alpha=0.3)
-plt.show()
-
-y_proba_custom = forward_pass(X_test_scaled, weights_custom, bias_custom)
-y_pred_custom = (y_proba_custom >= 0.5).astype(int)
-
-# sklearn baseline
-lr_sklearn = SklearnLR(random_state=42, max_iter=15000, C=10.0)
-lr_sklearn.fit(X_train_scaled, y_train)
-y_pred_sklearn = lr_sklearn.predict(X_test_scaled)
-y_proba_sklearn = lr_sklearn.predict_proba(X_test_scaled)[:, 1]
-
-
-evaluate_and_report(y_train, y_test, y_pred_custom, y_proba_custom, 
-                   y_pred_sklearn, y_proba_sklearn, weights_custom, X.columns)
-
+if __name__ == "__main__":
+    main()

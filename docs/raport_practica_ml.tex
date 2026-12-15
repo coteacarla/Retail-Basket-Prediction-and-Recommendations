@@ -1,0 +1,195 @@
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage[margin=2cm]{geometry}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage[hidelinks]{hyperref}
+
+\title{Machine Learning Practical Assignment Report}
+\author{Aldea Alexandra-Maria, Cotea Carla-Gabriela}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section{Data and evaluation protocol}
+
+The dataset contains 7,869 receipts from 5 September to 3 December 2025.
+Each row in the raw data records a product sold, its receipt ID and
+timestamp, the product name, and the price including VAT. The
+preprocessing script assigns categories using product-name rules and
+groups the rows by receipt ID.
+
+For each task, we ordered the eligible receipts chronologically and set
+the cutoff at midnight on the day containing the 80th-percentile receipt.
+Earlier receipts formed the training set. Receipts on or after the cutoff
+date formed the test set. We derived the product vocabulary, scaling
+parameters, and other model statistics from the training set. We fixed
+the model configurations before the evaluation and kept the test set
+separate from parameter fitting.
+
+For the sauce tasks, we extracted the target labels from the complete
+receipt. We built the visible basket by removing sauces and packaging
+before calculating item counts, average prices, and basket totals. We used
+the same transformation for training and testing. In the earlier
+experiments, features computed from the complete receipt revealed the
+target label.
+
+\section{Predicting Crazy Sauce purchases (Task 2.1)}
+
+We selected receipts containing Crazy Schnitzel. The binary label indicates
+whether each receipt also contained Crazy Sauce. Our logistic regression
+uses binary cross-entropy, L2 regularization, and the Adam optimizer.
+We compared it with scikit-learn's logistic regression and a baseline that
+always predicts the training-set majority class. Both logistic regression
+models use a classification threshold of 0.5.
+
+The test period started on 9 November 2025. The training set contained
+1,426 receipts. Of the 357 test receipts, 170 contained Crazy Sauce.
+
+\begin{center}
+\small
+\begin{tabular}{lrrrrrr}
+\toprule
+Model & Accuracy & Precision & Recall & F1 & ROC-AUC & AP \\
+\midrule
+Majority class & 0.4762 & 0.4762 & 1.0000 & 0.6452 & 0.5000 & 0.4762 \\
+Custom logistic regression & 0.6162 & 0.5604 & 0.9000 & 0.6907 & 0.6333 & 0.5431 \\
+scikit-learn logistic regression & 0.6162 & 0.5609 & 0.8941 & 0.6893 & 0.6332 & 0.5436 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Both logistic regression models correctly classified 61.6\% of the test
+receipts, and their ROC curves were nearly identical. At the 0.5 threshold,
+the custom model identified 90\% of receipts containing Crazy Sauce, with
+56.0\% precision.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.46\textwidth]{figures/task_2_1_confusion_matrix.jpg}
+    \hfill
+    \includegraphics[width=0.51\textwidth]{figures/task_2_1_roc_curve.jpg}
+    \caption{Test-set confusion matrix for the custom model and ROC curves for both models.}
+\end{figure}
+
+\section{Sauce recommendation (Task 2.2)}
+
+All receipts were eligible for this task, including those without sauce.
+We trained one logistic regression model for each of the eight sauces
+using the same visible basket. We compared the models with two popularity
+baselines. The global baseline uses overall purchase frequencies, while
+the second conditions those frequencies on the combination of main dishes
+in the visible basket. The conditional baseline smooths small groups
+toward the global frequencies using the equivalent of 20 observations.
+
+Hit@K is the fraction of evaluated receipts with at least one purchased
+sauce among the top \(K\) recommendations. Mean reciprocal rank (MRR) is
+the average reciprocal rank of the first purchased sauce. Both metrics
+use receipts with at least one sauce purchase. We calculated average
+precision (AP) for each sauce on all test receipts. Macro AP averages the
+scores of sauces with at least one positive example in the test set.
+
+The test period started on 14 November 2025. The training set contained
+6,234 receipts, and the test set contained 1,635. The ranking metrics
+were calculated on the 863 test receipts that contained sauce.
+
+\begin{center}
+\small
+\begin{tabular}{lrrrrr}
+\toprule
+Model & Hit@1 & Hit@3 & Hit@5 & MRR & Macro AP \\
+\midrule
+Global popularity & 0.3453 & 0.7265 & 0.9432 & 0.5712 & 0.0776 \\
+Popularity by main dish & 0.4056 & 0.7764 & 0.9432 & 0.6154 & 0.1722 \\
+Custom logistic regression & 0.3905 & 0.7891 & 0.9143 & 0.6054 & 0.2420 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Popularity by main dish achieved the highest Hit@1. Logistic regression
+achieved the highest Hit@3 and macro AP. Extra Cheddar Sauce appeared in
+only four test receipts, so each example can substantially affect its AP.
+
+\begin{center}
+\small
+\begin{tabular}{lrrrr}
+\toprule
+Sauce & Positives & Global AP & Main-dish AP & Logistic AP \\
+\midrule
+Crazy Sauce & 298 & 0.1823 & 0.4099 & 0.5209 \\
+Cheddar Sauce & 233 & 0.1425 & 0.2890 & 0.4068 \\
+Extra Cheddar Sauce & 4 & 0.0024 & 0.0110 & 0.0339 \\
+Garlic Sauce & 160 & 0.0979 & 0.1646 & 0.2536 \\
+Tomato Sauce & 43 & 0.0263 & 0.0631 & 0.1000 \\
+Blueberry Sauce & 161 & 0.0985 & 0.2616 & 0.3064 \\
+Spicy Sauce & 83 & 0.0508 & 0.1364 & 0.2176 \\
+Pink Sauce & 33 & 0.0202 & 0.0417 & 0.0968 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Product ranking for upselling (Task 3)}
+
+Eligible products came from the drinks, sauces, and side-dish categories.
+Extra Cheddar Sauce was included explicitly. For each distinct eligible
+product on a receipt, we created one query by hiding all occurrences of
+that product. The model sees the remaining products, excluding packaging,
+along with the day of the week and time of day. Each query tests whether
+the model can recommend a product that is absent from the visible basket.
+
+All methods used the same catalog of eligible products observed in training
+and excluded products already in the visible basket from their rankings.
+If the target product was absent from the catalog, we counted the query
+as a miss. We compared popularity and historical revenue with Naive Bayes,
+k-nearest neighbors (k-NN) using Jaccard similarity, a decision tree using
+entropy as its split criterion, and multiclass AdaBoost (SAMME). In each
+AdaBoost round, the tree was fitted using that round's example weights.
+We also tested a price-weighted score for Naive Bayes,
+\(P(p \mid C)^{0.85}\,\mathrm{price}(p)^{0.1}\,
+\mathrm{popularity}(p)^{0.05}\).
+
+The test period started on 14 November 2025. The training set contained
+4,972 receipts, and the test set contained 1,289. Of the 3,378 test queries,
+411 (12.2\%) had a target product absent from the training catalog.
+French fries accounted for 290 of these queries.
+
+\begin{center}
+\small
+\begin{tabular}{lrrrr}
+\toprule
+Model & Hit@1 & Hit@3 & Hit@5 & MRR \\
+\midrule
+Popularity & 0.1646 & 0.3946 & 0.5740 & 0.3369 \\
+Historical revenue & 0.1619 & 0.3046 & 0.5089 & 0.3117 \\
+Naive Bayes & 0.2655 & 0.5533 & 0.6868 & 0.4420 \\
+Price-weighted Naive Bayes & 0.2718 & 0.5488 & 0.6809 & 0.4430 \\
+Jaccard k-NN & 0.2608 & 0.5187 & 0.6329 & 0.4264 \\
+Entropy decision tree & 0.2389 & 0.5104 & 0.6211 & 0.4067 \\
+AdaBoost (SAMME) & 0.1992 & 0.4816 & 0.6211 & 0.3812 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Price-weighted Naive Bayes achieved the highest Hit@1 at 27.2\%, compared
+with 16.5\% for popularity. Ranking by the Naive Bayes probabilities alone
+achieved the highest Hit@3 and Hit@5.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.87\textwidth]{figures/task_3_hit_at_k_curve.png}
+    \caption{Product recommendation Hit@K on the chronological test set.}
+\end{figure}
+
+\section{Evaluation limitations}
+
+The evaluation measures how often the models recover products purchased
+in historical transactions. The available data records purchases. Measuring
+incremental sales would require logs of when products were added to the
+basket, which recommendations customers saw, and what they bought after
+seeing them.
+
+\end{document}

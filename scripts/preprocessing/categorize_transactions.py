@@ -1,6 +1,8 @@
+from pathlib import Path
+
 import pandas as pd
 
-df = pd.read_csv('dataset-modified.csv')
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
 def categorize_product(product_name):
     drinks = ['Pepsi', 'Aqua', 'Mountain Dew', 'Prigat', '7Up', 'Lipton', 'Mirinda']
@@ -47,9 +49,15 @@ def categorize_product(product_name):
     
 
 
-df['product_category'] = df['retail_product_name'].apply(categorize_product)
-
-
-df.to_csv('dataset-modified.csv', index=False)
+if __name__ == '__main__':
+    df = pd.read_csv(PROJECT_ROOT / 'data/raw/transactions.csv')
+    timestamp = pd.to_datetime(df['data_bon'])
+    df['tip_zi'] = 'workday'
+    df.loc[timestamp.dt.dayofweek >= 4, 'tip_zi'] = 'weekend'
+    df['perioada_zilei'] = 'evening'
+    df.loc[timestamp.dt.hour < 16, 'perioada_zilei'] = 'lunch'
+    df.loc[timestamp.dt.hour < 12, 'perioada_zilei'] = 'morning'
+    df['product_category'] = df['retail_product_name'].apply(categorize_product)
+    df.to_csv(PROJECT_ROOT / 'data/intermediate/categorized_transactions.csv', index=False)
 
 
